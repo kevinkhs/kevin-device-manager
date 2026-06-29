@@ -1,0 +1,13 @@
+# HYS Test Auto-Start Daemon
+# Persistent service - stays alive as supervisor
+# This prevents init from killing test child processes on service exit
+# Installed via overlay writable path
+
+service hys_test /system/bin/sh /data/local/tmp/hys/autostart.sh
+    class late_start
+    user root
+    group root system inet net_admin
+    seclabel u:r:shell:s0
+
+on property:sys.boot_completed=1
+    start hys_test

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+  <title>HYS Device Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header>
+      <h1>HYS Device Manager</h1>
+      <div class="header-controls">
+        <span class="adb-status" id="adb-status" title="ADB 状态">ADB: --</span>
+        <button class="btn btn-sm btn-accent" id="btn-config-adb">⚙ 配置ADB</button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <div class="main-grid">
+
+      <!-- === LEFT PANEL: Devices === -->
+      <aside class="device-panel">
+        <h2 style="display:flex;align-items:center;">设备 <button class="btn btn-sm btn-add" id="btn-add-device">+ 添加</button></h2>
+        <div id="add-device-form" class="hidden" style="background:var(--bg3);padding:10px;border-radius:4px;margin-bottom:10px;">
+          <input id="new-device-name" placeholder="设备名 (如 116)" style="width:100%;margin-bottom:6px;">
+          <input id="new-device-ip" placeholder="IP:端口 (如 192.168.0.116:5566)" style="width:100%;margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-confirm-add">确认添加</button>
+          <button class="btn btn-sm" id="btn-cancel-add">取消</button>
+        </div>
+        <div id="devices-container">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Process list -->
+        <h2>测试进程</h2>
+        <div id="process-list">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+
+      <!-- === RIGHT PANEL: Tabs === -->
+      <main class="content-panel">
+        <nav class="tabs">
+          <button class="tab active" data-tab="logs">结果查看</button>
+          <button class="tab" data-tab="pull">拉取日志</button>
+          <button class="tab" data-tab="control">测试控制</button>
+          <button class="tab" data-tab="process">进程搜索</button>
+        </nav>
+
+        <!-- Tab: Results Viewer -->
+        <section class="tab-content active" id="tab-logs">
+          <div class="log-controls">
+            <select id="log-device-select"></select>
+            <select id="log-file-select"></select>
+            <button class="btn btn-primary" id="btn-load-log">查看结果</button>
+            <button class="btn btn-sm" id="btn-refresh-result">刷新</button>
+            <span class="page-nav hidden" id="page-nav">
+              <button class="btn btn-sm" id="btn-prev-page">上一页</button>
+              <span id="page-info">1/1</span>
+              <button class="btn btn-sm" id="btn-next-page">下一页</button>
+            </span>
+          </div>
+          <div class="log-viewer" id="log-viewer-content">
+            <div class="placeholder">选择设备与脚本，点击"查看结果"</div>
+          </div>
+        </section>
+
+        <!-- Tab: Pull Logs -->
+        <section class="tab-content" id="tab-pull">
+          <h3>一键拉取日志</h3>
+          <p class="desc">从设备拉取全部 HYS 测试日志到本地目录</p>
+          <div class="pull-actions" id="pull-actions">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Custom pull section -->
+          <div class="custom-pull-section">
+            <h3>自定义拉取</h3>
+            <p class="desc">选择设备，配置远程路径，拉取任意位置的日志文件</p>
+            <div class="custom-pull-form">
+              <div class="form-row">
+                <label>设备:</label>
+                <select id="custom-pull-device"></select>
+              </div>
+              <div class="form-row">
+                <label>远程路径 <span class="hint">(一行一个)</span>:</label>
+                <textarea id="custom-pull-paths" rows="3" placeholder="/data/local/tmp/hys/&#10;/sdcard/logs/">/data/local/tmp/hys/</textarea>
+              </div>
+              <div class="form-row">
+                <label>保存到:</label>
+                <input id="custom-pull-localdir" placeholder="自动生成" style="flex:1;">
+              </div>
+              <div class="form-row">
+                <label></label>
+                <button class="btn btn-accent" id="btn-custom-pull">开始自定义拉取</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="pull-progress" class="pull-progress hidden">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-text" id="progress-text"></div>
+            <div class="progress-steps" id="progress-steps"></div>
+          </div>
+          <div id="pull-result" class="pull-result hidden"></div>
+        </section>
+
+        <!-- Tab: Test Control -->
+        <section class="tab-content" id="tab-control">
+          <h3 style="display:flex;align-items:center;">测试脚本控制 <button class="btn btn-sm btn-import" id="btn-import-script">+ 导入脚本</button> <button class="btn btn-sm btn-check" id="btn-check-status">检查状态</button></h3>
+          <p class="desc">选择设备，推送/启动/停止测试脚本</p>
+          <div class="device-selector" id="ctrl-device-tabs">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="script-type-bar">
+            <button class="script-type-tab active" data-type="sh">sh</button>
+            <button class="script-type-tab" data-type="py">py</button>
+            <div class="py-env-actions hidden" id="py-env-actions">
+              <span class="py-env-status" id="py-env-status">Python: --</span>
+              <button class="btn btn-sm btn-check" id="btn-check-py">检测环境</button>
+              <button class="btn btn-sm btn-accent" id="btn-config-py">配置 Python</button>
+            </div>
+          </div>
+          <div class="control-grid" id="control-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Tab: Process Search -->
+        <section class="tab-content" id="tab-process">
+          <h3>进程搜索</h3>
+          <p class="desc">输入 PID 查询设备上进程的运行状态</p>
+          <div class="process-search">
+            <div class="search-row">
+              <select id="proc-device-select"></select>
+              <input type="text" id="proc-pid-input" placeholder="输入 PID" style="width:120px;">
+              <button class="btn btn-primary" id="btn-query-process">查询</button>
+            </div>
+            <div class="search-result" id="proc-result">
+              <div class="placeholder">选择设备，输入 PID，点击查询</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Status bar -->
+    <footer>
+      <span id="status-text">就绪</span>
+      <span id="status-time"></span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

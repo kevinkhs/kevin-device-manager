@@ -1,0 +1,48 @@
+{
+  "name": "hys-device-manager",
+  "version": "1.0.0",
+  "description": "HYS Test Device Manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable",
+    "build:installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.hys.device-manager",
+    "productName": "HYS Device Manager",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "hysyun/**/*",
+      "devices.json",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      { "from": "hysyun", "to": "hysyun" },
+      { "from": "devices.json", "to": "devices.json" }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "portable": {
+      "artifactName": "HYS_Device_Manager.exe"
+    }
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^42.5.0",
+    "electron-builder": "^26.0.0"
+  }
+}

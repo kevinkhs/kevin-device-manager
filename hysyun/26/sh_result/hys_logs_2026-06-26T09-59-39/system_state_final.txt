@@ -1,0 +1,17 @@
+=== Final System State ===
+Date: 2026-06-26T09:59:49.704Z
+Device: 192.168.0.26:5566
+Uptime: 17:59:49 up 20:48,  0 users,  load average: 1.16, 1.07, 1.01
+Memory:
+MemTotal:        8105252 kB
+MemFree:         4253132 kB
+MemAvailable:    6276196 kB
+Buffers:          253352 kB
+Cached:          1882260 kB
+Storage:
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-41  50G 7.4G   43G  15% /mnt/pass_through/0/emulated
+Processes:
+system         538     1  212916344  90380 binder_thread_read  0 S HuaxiHAL
+u0_a54        1668   532   17890324  96108 do_epoll_wait       0 S com.huaxi.services
+system       21872   533    2154668 217016 binder_thread_read  0 S com.huaxi.hx_mini_xi
